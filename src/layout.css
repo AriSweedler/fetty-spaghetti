@@ -23,3 +23,4 @@ main.docked { display: block; padding: 0; margin: 0 8px 8px; overflow: hidden; }
 .lm_dropTargetIndicator { outline: 2px dashed var(--note); background: rgb(255 245 157 / .2); }
 .lm_dragProxy { opacity: .92; box-shadow: 0 8px 30px rgb(0 0 0 / .4); }
 .lm_dragProxy .lm_content { overflow: hidden; }
+.lm_header .lm_tab, .lm_splitter { touch-action: none; user-select: none; -webkit-user-select: none; }

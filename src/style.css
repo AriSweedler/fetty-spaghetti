@@ -34,7 +34,7 @@ main { flex: 1; min-height: 0; display: grid; gap: 6px; padding: 0 8px 8px; }
 .pane { background: var(--pane); border-radius: 5px; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
 .tab { margin: 0; padding: 0 14px; height: 32px; flex: none; font: 600 13px/32px var(--ui); background: var(--bar); }
 .body { padding: 14px 18px 20px; overflow: auto; flex: 1; min-height: 0; }
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 560px) {
   body { height: 100dvh; }
   main { grid-template-columns: 38fr 36fr 26fr; grid-template-rows: 45fr 10fr 45fr; }
   [data-pane=note] { grid-area: 1/1/4/2; } [data-pane=poem] { grid-area: 1/2/3/3; } [data-pane=facts] { grid-area: 3/2/4/3; }
@@ -109,13 +109,28 @@ h2 [lang] { font-family: var(--han); font-weight: 400; }
 .multi-opt small { display: block; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .multi-opt em { flex: 0 0 3.2em; font-style: normal; font-size: .8em; color: var(--soft); }
 .multi-keys { margin: 0; padding: 8px 14px; font-size: 13px; color: var(--soft); border-top: 1px solid var(--edge); }
 
-@media (max-width: 599px) { .picker .multi-opt { flex-wrap: wrap; gap: 0 10px; } .multi-opt .t { flex: 1 1 60%; } .multi-opt .han { order: 5; flex: 1 0 100%; padding-left: 58px; } }
-@media (max-width: 899px) {
-  header { position: sticky; top: 0; z-index: 5; background: var(--mat); }
-  nav { order: 3; flex: 1 0 100%; } nav span:not([lang]) { display: none; } nav .pick { flex: 1 1 0; }
-  .tools { margin-left: auto; }
-  header .haiku { display: none; } body > .haiku { display: block; padding: 4px 14px 14px; font-size: 14px; line-height: 1.45; }
-  .pick i { flex: 0 1 auto; }
+/* Small screens: one column to scroll, and the way about at the bottom, under the thumb. */
+@media (max-width: 899px), (max-height: 559px) {
+  html { overflow-x: clip; }
+  body { overflow-x: clip; touch-action: pan-y; padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(70px + env(safe-area-inset-bottom)) env(safe-area-inset-left); }
+  header { flex-wrap: nowrap; padding: 10px 14px 4px; }
+  .tools { margin-left: auto; } .tools button { min-height: 38px; }
+  nav { position: fixed; z-index: 5; inset: auto 0 0; padding: 8px max(10px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); gap: 8px; background: var(--mat); border-top: 1px solid rgb(255 255 255 / .18); }
+  header nav > * { min-height: 48px; min-width: 48px; justify-content: center; }
+  nav span { display: none; } nav .pick { flex: 1 1 0; justify-content: flex-start; }
+  header .haiku { display: none; } body > .haiku { display: block; padding: 0 14px 14px; font-size: 14px; line-height: 1.45; }
+  main { gap: 10px; } .body { padding: 14px 14px 18px; }
   .zh { font-size: 1.55em; }
+  .bar { gap: 10px; } .seg { flex: 1 1 100%; } .seg > * { flex: 1 1 auto; justify-content: center; }
+  .body button, .seg a, .toggles label { min-height: 44px; } .body .draw { width: 9em; } .scrub.on::before { height: 44px; }
+  .body .tags button { min-height: 40px; padding: 0 12px; } .poems a { padding: .65em 0; } .out li { margin: .8em 0; }
+}
+@media (max-width: 359px) { .seen { display: none; } }
+@media (max-width: 599px) {
+  .body .seg > * { padding: 0 4px; font-size: .92em; }
+  dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: .6em; }
+  .multi-panel, .multi-panel.small { width: 100%; margin: auto 0 0; } .multi-sheet { max-height: 86dvh; border-radius: 14px 14px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .multi-opt { min-height: 48px; } .multi-keys { display: none; }
+  .picker .multi-opt { flex-wrap: wrap; gap: 0 10px; } .multi-opt .t { flex: 1 1 60%; } .multi-opt .han { order: 5; flex: 1 0 100%; padding-left: 58px; }
 }
 @media (hover: none) { .multi-keys { display: none; } }

@@ -222,13 +222,13 @@ def page(p, poems, css, script):
                     for k, t in PANES.items())
     title = f'{p["number"]} {p["zh"]["title"]} · {p["title_en"]}'
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{e(title)} · Fetty Spaghetti</title>
 <meta name="description" content="{e(p["title_en"])} by {e(p["poet_name"])}: the poem, its story, and the note a robot wrote it on.">
 <meta name="theme-color" content="#1d4841"><link rel="canonical" href="https://{HOST}/{p["slug"]}/">
 <link rel="icon" href="{ICON}">
 <style>{css}</style>
-<script>try{{if(innerWidth>899&&localStorage.getItem("panes"))document.documentElement.className="wait"}}catch(e){{}}</script>
+<script>try{{if(innerWidth>899&&innerHeight>559&&localStorage.getItem("panes"))document.documentElement.className="wait"}}catch(e){{}}</script>
 <script type="module" src="{script}"></script></head>
 <body data-slug="{p["slug"]}"><header>
 <a class="home" href="/" title="A random poem you have not seen">Fetty Spaghetti</a>
@@ -251,7 +251,7 @@ def home(poems, css):
     """The bare address: straight to a random poem this browser has not seen."""
     slugs = json.dumps([p["slug"] for p in poems])
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fetty Spaghetti</title><meta name="description" content="{e(" / ".join(HAIKU))}">
 <link rel="icon" href="{ICON}"><script>
 (function(){{var a={slugs},v=[];try{{v=JSON.parse(localStorage.getItem("viewed"))||[]}}catch(e){{}}
@@ -299,7 +299,7 @@ def build(tree, out):
     front = home(poems, css)
     (new / "index.html").write_text(front, encoding="utf-8")
     (new / "404.html").write_text(front, encoding="utf-8")
-    (new / "CNAME").write_text(HOST + "\n")
+    (new / "CNAME").write_text(HOST)              # no newline: GitHub writes it so too
     (new / ".nojekyll").touch()
     new.chmod(0o755)
     shutil.rmtree(out, ignore_errors=True)

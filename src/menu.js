@@ -191,7 +191,18 @@ export function createMenu({ groups, mode = "one", picked = [], title = "Choose"
 
   return {
     dialog,
-    open() { dialog.showModal(); filter.value = ""; refilter(); filter.focus(); },
+    // It opens on the picked row. A touch screen gets no focus in the field, so the keyboard waits until it is tapped.
+    open() {
+      const touch = matchMedia("(pointer: coarse)").matches;
+      if (touch) { dialog.tabIndex = -1; dialog.autofocus = true; }
+      dialog.showModal();
+      filter.value = "";
+      refilter();
+      active = Math.max(0, visible().findIndex((r) => mode === "one" && chosen.includes(r.dataset.value)));
+      highlight();
+      dialog.querySelector(".multi-opt.active")?.scrollIntoView({ block: "center" });
+      if (!touch) filter.focus();
+    },
     close,
     picked: () => [...chosen],
     // The caller changes the picked values itself (a pill's × outside the menu): the rows follow, no onChange.

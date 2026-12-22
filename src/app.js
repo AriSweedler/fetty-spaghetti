@@ -13,6 +13,7 @@ const store = {
 };
 const panes = new Map($$(".pane").map((el) => [el.dataset.pane, el]));       // kept here even while a pane is closed
 const inPanes = (s) => [...panes.values()].flatMap((p) => $$(s, p));
+const wide = matchMedia("(min-width: 900px) and (min-height: 560px)");
 let slug = document.body.dataset.slug, layout;
 
 // ---- moving between poems
@@ -58,7 +59,7 @@ const random = () => go(unviewed(slugs, store.get("viewed", []), slug));
 
 function showSeen() {
   const n = store.get("viewed", []).filter((s) => slugs.includes(s)).length;
-  $("[data-seen]").textContent = `${n} of ${slugs.length} viewed`;
+  $("[data-seen]").textContent = `${n} of ${slugs.length}${wide.matches ? " viewed" : ""}`;
   $("[data-forget]").hidden = !n;
 }
 
@@ -69,7 +70,7 @@ function pick(query = "") {
   const seen = new Set(store.get("viewed", []));
   menu?.dialog.remove();
   menu = createMenu({
-    title: "Choose a poem", placeholder: "Number, title, poet, pinyin or #tag", cls: "picker", picked: [slug], removeOnClose: true, done: false,
+    title: "Choose a poem", placeholder: "Number, title, poet, pinyin or #tag", cls: "picker", picked: [slug], removeOnClose: true, done: matchMedia("(pointer: coarse)").matches || !wide.matches,
     groups: [{ options: poems.map((p) => ({ value: p.s, label: p.en, search: p.q, tags: p.t,
       html: `<b>${p.n}</b><span class="t">${esc(p.en)}<small>${esc(p.by)} ${p.t.slice(0, 4).map((t) => `#${esc(t)}`).join(" ")}</small></span><span class="han" lang="zh-Hans">${esc(p.zh)}</span><em>${seen.has(p.s) ? "viewed" : ""}</em>` })) }],
     onPick: (s) => { if (s !== slug) go(s); },
@@ -220,17 +221,46 @@ document.addEventListener("keydown", (ev) => {
 });
 addEventListener("popstate", () => { const s = location.pathname.split("/")[1]; if (slugs.includes(s) && s !== slug) go(s, false); });
 
+// On a phone a sideways drag turns the page: the panes follow the finger, and past a quarter of the screen the next poem
+// comes in from that side. Up and down is the browser's own scrolling (touch-action: pan-y).
 let touch;
-addEventListener("touchstart", (ev) => { touch = ev.touches.length === 1 && !$("dialog[open]") && !ev.target.closest?.("[data-draw]") ? [ev.touches[0].clientX, ev.touches[0].clientY] : null; }, { passive: true });
-addEventListener("touchend", (ev) => {
-  if (!touch || layout) return;
-  const x = ev.changedTouches[0].clientX - touch[0], y = ev.changedTouches[0].clientY - touch[1];
-  if (Math.abs(x) > 80 && Math.abs(x) > 3 * Math.abs(y)) go(step(slugs, slug, x < 0 ? 1 : -1));
+const main = $("main");
+const settle = () => { main.style.transition = "transform .18s ease-out"; main.style.transform = ""; };
+addEventListener("touchstart", (ev) => {
+  const t = ev.touches[0], edge = t.clientX < 24 || t.clientX > innerWidth - 24;                  // the edges are the system's back gesture
+  if (touch?.on) settle();
+  touch = !layout && !edge && ev.touches.length === 1 && !$("dialog[open]") && !ev.target.closest?.("[data-draw], nav") ? { x: t.clientX, y: t.clientY, dx: 0 } : null;
 }, { passive: true });
+addEventListener("touchmove", (ev) => {
+  if (!touch) return;
+  const dx = ev.touches[0].clientX - touch.x, dy = ev.touches[0].clientY - touch.y;
+  if (!touch.on) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { touch = null; return; }
+    if (Math.abs(dx) < 12) return;
+    touch.on = true;
+    main.style.transition = "none";
+  }
+  touch.dx = dx;
+  main.style.transform = `translateX(${dx}px)`;
+}, { passive: true });
+addEventListener("touchend", async () => {
+  const t = touch;
+  touch = null;
+  if (!t?.on) return;
+  if (Math.abs(t.dx) < innerWidth / 4) return settle();
+  const n = t.dx < 0 ? 1 : -1;
+  main.style.transition = "transform .12s ease-in";
+  main.style.transform = `translateX(${-n * 100}%)`;
+  await Promise.all([go(step(slugs, slug, n)), new Promise((r) => setTimeout(r, 120))]);
+  main.style.transition = "none";
+  main.style.transform = `translateX(${n * 100}%)`;
+  main.getBoundingClientRect();
+  settle();
+});
+addEventListener("touchcancel", () => { if (touch?.on) settle(); touch = null; });
 
 // ---- the dockable layout
 
-const wide = matchMedia("(min-width: 900px)");
 async function dock() {
   if (wide.matches && !layout) {
     try {
@@ -239,6 +269,7 @@ async function dock() {
     } catch (e) { console.error(e); }
   } else if (!wide.matches && layout) { layout.destroy(); layout = null; }
   $("[data-panes]").hidden = !layout;
+  showSeen();
   document.documentElement.classList.remove("wait");
 }
 function paneMenu() {
