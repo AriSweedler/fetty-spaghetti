@@ -1,0 +1,14 @@
+{
+  "name": "fetty-spaghetti",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python3 build.py",
+    "serve": "python3 build.py --serve",
+    "test": "python3 -m unittest -q test_build && node --test test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "golden-layout": "2.6.0"
+  }
+}
