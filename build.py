@@ -22,6 +22,7 @@ VERSIONS = {"chinese": ("汉字", ()), "chinese-pinyin": ("+ pinyin", ("pinyin",
             "chinese-pinyin-english": ("+ both", ("pinyin", "english"))}
 PANES = {"note": "The note", "poem": "Poem", "facts": "Facts", "poet": "Poet", "links": "Tags & links", "commentary": "Commentary"}
 HAIKU = ("Wise words for my friend", "Who loves to gaze at the moon", "Perfect trad husband")
+FACES = sorted(f.name for f in (HERE / "faces").glob("*.png"))      # the tab icon; src/app.js swaps between them
 UNIT = 20                                        # drawing units per mm: 0.05 mm steps keep the paths short
 e = html.escape
 
@@ -226,7 +227,7 @@ def page(p, poems, css, script):
 <title>{e(title)} · Fetty Spaghetti</title>
 <meta name="description" content="{e(p["title_en"])} by {e(p["poet_name"])}: the poem, its story, and the note a robot wrote it on.">
 <meta name="theme-color" content="#1d4841"><link rel="canonical" href="https://{HOST}/{p["slug"]}/">
-<link rel="icon" href="{ICON}">
+<link rel="icon" type="image/png" href="/faces/{FACES[i % len(FACES)]}">
 <style>{css}</style>
 <script>try{{if(innerWidth>899&&innerHeight>559&&localStorage.getItem("panes"))document.documentElement.className="wait"}}catch(e){{}}</script>
 <script type="module" src="{script}"></script></head>
@@ -243,17 +244,13 @@ def page(p, poems, css, script):
 '''
 
 
-ICON = "data:image/svg+xml," + quote("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='#fff59d' d='M1 1h14v14H1z'/>"
-                                    "<path d='M4 5h8M8 3v10M5 9h6' stroke='#c4301c' stroke-width='1.6' fill='none'/></svg>", safe="")
-
-
 def home(poems, css):
     """The bare address: straight to a random poem this browser has not seen."""
     slugs = json.dumps([p["slug"] for p in poems])
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fetty Spaghetti</title><meta name="description" content="{e(" / ".join(HAIKU))}">
-<link rel="icon" href="{ICON}"><script>
+<link rel="icon" type="image/png" href="/faces/{FACES[0]}"><script>
 (function(){{var a={slugs},v=[];try{{v=JSON.parse(localStorage.getItem("viewed"))||[]}}catch(e){{}}
 var n=a.filter(function(s){{return v.indexOf(s)<0}});if(!n.length)n=a;location.replace("/"+n[Math.floor(Math.random()*n.length)]+"/")}})()
 </script><style>{css}</style></head><body><header><a class="home" href="/">Fetty Spaghetti</a>{haiku()}</header>
@@ -273,6 +270,7 @@ def bundle(poems):
     work = HERE / ".build"
     work.mkdir(exist_ok=True)
     (work / "index.json").write_text(json.dumps(index(poems), ensure_ascii=False))
+    (work / "faces.json").write_text(json.dumps(FACES))
     tool = HERE / "node_modules/.bin/esbuild"
     if not tool.exists(): raise BuildError("esbuild is missing; run: npm ci --ignore-scripts")
     shutil.rmtree(work / "out", ignore_errors=True)
@@ -296,6 +294,7 @@ def build(tree, out):
         (d / "index.html").write_text(page(p, poems, css, script), encoding="utf-8")
         for v, path in p["drawings"].items():
             if v != "chinese": (d / f"{v}.txt").write_text(path)
+    shutil.copytree(HERE / "faces", new / "faces")
     front = home(poems, css)
     (new / "index.html").write_text(front, encoding="utf-8")
     (new / "404.html").write_text(front, encoding="utf-8")
@@ -310,7 +309,7 @@ def build(tree, out):
 # ---------------------------------------------------------------- the local server
 
 def newest(tree):
-    files = [HERE / "tags.json", Path(__file__), *HERE.glob("src/*"), *HERE.glob("facts/*.json"), *HERE.glob("commentary/*/*.md"),
+    files = [HERE / "tags.json", Path(__file__), *HERE.glob("src/*"), *HERE.glob("faces/*"), *HERE.glob("facts/*.json"), *HERE.glob("commentary/*/*.md"),
              *tree.glob("*/*.txt"), *tree.glob("*/gcode/preview/*.svg")]
     return max(f.stat().st_mtime for f in files if f.exists()), len(files)
 

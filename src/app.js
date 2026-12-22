@@ -1,6 +1,7 @@
 // The page works as plain HTML; this adds moving between poems without a reload, the picker, the toggles, the drawing
 // animation and what has been viewed. The dockable layout (layout.js) is fetched only on wide screens, afterwards.
 import poems from "../.build/index.json";
+import faces from "../.build/faces.json";
 import { createMenu, esc } from "./menu.js";
 import { dangerButtons } from "./danger.js";
 import { unviewed, step, polylines, reveal } from "./logic.js";
@@ -38,6 +39,7 @@ async function go(to, push = true) {
   for (const s of ["[data-step=prev]", "[data-step=next]"]) $(s).href = $(s, doc).getAttribute("href");
   $("[data-pick]").innerHTML = $("[data-pick]", doc).innerHTML;
   document.title = doc.title;
+  nextFace();
   slug = to;
   if (push) history.pushState(null, "", `/${to}/`);
   if (!layout) scrollTo(0, 0);
@@ -258,6 +260,14 @@ addEventListener("touchend", async () => {
   settle();
 });
 addEventListener("touchcancel", () => { if (touch?.on) settle(); touch = null; });
+
+// ---- the tab icon: another face every two seconds, or only on moving to another poem when motion is unwelcome
+
+const icon = $("link[rel=icon]");
+let face = faces.indexOf(icon.href.split("/").pop());
+const nextFace = () => { face = (face + 1) % faces.length; icon.href = `/faces/${faces[face]}`; };
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+setInterval(() => { if (!still.matches) nextFace(); }, 2000);
 
 // ---- the dockable layout
 
