@@ -9,7 +9,7 @@
 Reads poems/NN-slug/{chinese,pinyin,english}.txt and gcode/preview/*.svg from the tree, and facts/, tags.json and
 commentary/ from here. Only the standard library, and esbuild for src/ (npm ci --ignore-scripts).
 """
-import argparse, hashlib, html, json, re, shutil, subprocess, sys, tempfile, unicodedata
+import argparse, html, json, re, shutil, subprocess, sys, tempfile, threading, unicodedata
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote
@@ -33,6 +33,7 @@ class BuildError(Exception): pass
 
 def is_hanzi(c): return "\u3400" <= c <= "\u9fff" or c == "〇"
 def plain(s): return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+def era(s): return "tang" if "Tang" in s else slugify(s.split("(")[0])
 def slugify(s): return re.sub(r"[^a-z0-9]+", "-", plain(s).lower()).strip("-")
 
 
@@ -79,7 +80,7 @@ def load(tree, here=HERE):
         c = here / "commentary" / f"{d.name}.md"
         p["commentary"] = c.read_text(encoding="utf-8").strip() if c.exists() else ""
         dynasty = p["poet"].get("dynasty")
-        p["tags"] = list(dict.fromkeys([*tags.get(d.name, []), slugify(p["poet_name"].split("(")[0]), *([slugify(dynasty)] if dynasty else [])]))
+        p["tags"] = list(dict.fromkeys([*tags.get(d.name, []), slugify(p["poet_name"].split("(")[0]), *([era(dynasty)] if dynasty else [])]))
         p["drawings"] = {}
         for v, (_, needs) in VERSIONS.items():
             f = d / "gcode/preview" / f"{v}-preview.svg"
@@ -299,6 +300,7 @@ def newest(tree):
 
 
 def serve(tree, out, port):
+    lock = threading.Lock()
     state = {"at": newest(tree), "slugs": {p["slug"] for p in build(tree, out)}}
 
     class Handler(SimpleHTTPRequestHandler):
@@ -315,11 +317,12 @@ def serve(tree, out, port):
             if self.path == "/__edit":
                 self.send_response(204)
                 return self.end_headers()
-            if self.path.endswith("/") and newest(tree) != state["at"]:
-                state["at"] = newest(tree)
-                try: state["slugs"] = {p["slug"] for p in build(tree, out)}
-                except (BuildError, subprocess.CalledProcessError) as x: print(f"error: {x}", file=sys.stderr)
-            super().do_GET()
+            with lock:                           # one build at a time, and nothing is read during one
+                if self.path.endswith("/") and newest(tree) != state["at"]:
+                    state["at"] = newest(tree)
+                    try: state["slugs"] = {p["slug"] for p in build(tree, out)}
+                    except (BuildError, subprocess.CalledProcessError) as x: print(f"error: {x}", file=sys.stderr)
+                super().do_GET()
 
         def do_POST(self):
             """Save one poem's commentary. Only this server's own pages may."""
