@@ -26,6 +26,8 @@ nav i { font-style: normal; }
 .pick::after { content: "▾"; margin-left: auto; }
 .tools { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .tools button { min-height: 32px; padding: 0 10px; }
+[data-danger] { --danger: #ff9d8a; } .tools [data-danger] { color: var(--danger); border-color: var(--danger); } .tools [data-danger]:hover { border-color: #fff; }
+.tools [data-danger].armed { background: #c4301c; border-color: #fff; color: #fff; font-weight: 600; }
 .seen { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 main { flex: 1; min-height: 0; display: grid; gap: 6px; padding: 0 8px 8px; }

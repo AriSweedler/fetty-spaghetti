@@ -2,6 +2,7 @@
 // animation and what has been viewed. The dockable layout (layout.js) is fetched only on wide screens, afterwards.
 import poems from "../.build/index.json";
 import { createMenu, esc } from "./menu.js";
+import { dangerButtons } from "./danger.js";
 import { unviewed, step, polylines, reveal } from "./logic.js";
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -179,6 +180,8 @@ function tapDraw() {                             // the click that ends a slide 
 }
 
 // ---- events
+
+dangerButtons();
 
 document.addEventListener("click", (ev) => {
   const el = ev.target.closest("a, button");

@@ -237,7 +237,7 @@ def page(p, poems, css, script):
 <button type="button" class="pick" data-pick title="Choose a poem (/)"><b>{p["number"]}</b> <span lang="zh-Hans">{e(p["zh"]["title"])}</span> <i>{e(p["title_en"])}</i></button>
 <a data-step="next" href="/{after["slug"]}/" rel="next" title="Next (→)"><span>Next </span>→</a>
 <button type="button" data-random title="Random (R)" aria-label="Random"><i aria-hidden="true">🎲</i><span>Random</span></button></nav>
-<div class="tools"><span class="seen" data-seen></span><button type="button" data-forget hidden>Reset viewed</button>
+<div class="tools"><span class="seen" data-seen></span><button type="button" data-forget data-danger="Really reset?" hidden>Reset viewed</button>
 <button type="button" data-panes hidden>Panes</button></div>
 </header>{haiku()}<main>{panes}</main></body></html>
 '''
