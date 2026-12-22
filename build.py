@@ -79,7 +79,7 @@ def load(tree, here=HERE):
         c = here / "commentary" / f"{d.name}.md"
         p["commentary"] = c.read_text(encoding="utf-8").strip() if c.exists() else ""
         dynasty = p["poet"].get("dynasty")
-        p["tags"] = list(dict.fromkeys([*tags.get(d.name, []), slugify(p["poet_name"]), *([slugify(dynasty)] if dynasty else [])]))
+        p["tags"] = list(dict.fromkeys([*tags.get(d.name, []), slugify(p["poet_name"].split("(")[0]), *([slugify(dynasty)] if dynasty else [])]))
         p["drawings"] = {}
         for v, (_, needs) in VERSIONS.items():
             f = d / "gcode/preview" / f"{v}-preview.svg"

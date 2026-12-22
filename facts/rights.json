@@ -1,0 +1,282 @@
+{
+  "01-minnong-2": {
+    "credit": "Andrew W.F. Wong (Huang Hongfa), Classical Chinese Poems in English",
+    "url": "https://chinesepoemsinenglish.blogspot.com/2012/05",
+    "full": false,
+    "why": "Modern translation (2010s); no licence or permission found on the blog.",
+    "evidence": "https://chinesepoemsinenglish.blogspot.com/2012/04/li-shen-two-airs-on-peasants-i.html"
+  },
+  "02-minnong-1": {
+    "credit": "Andrew W.F. Wong (Huang Hongfa), Classical Chinese Poems in English",
+    "url": "https://chinesepoemsinenglish.blogspot.com/2012/04/li-shen-two-airs-on-peasants-i.html",
+    "full": false,
+    "why": "Modern translation (2010s); no licence or permission found on the blog.",
+    "evidence": "https://chinesepoemsinenglish.blogspot.com/2012/04/li-shen-two-airs-on-peasants-i.html"
+  },
+  "04-zhurou-song": {
+    "credit": "Zoe Yang and Iris Zhao, The Mala Market",
+    "url": "https://blog.themalamarket.com/ode-to-dongpo-pork/",
+    "full": false,
+    "why": "The site says all rights reserved.",
+    "evidence": "https://blog.themalamarket.com/ode-to-dongpo-pork/"
+  },
+  "05-lizhi": {
+    "credit": "p8nda dictionary (translator not named)",
+    "url": "https://p8nda.com/dictionary/日啖荔枝三百颗",
+    "full": false,
+    "why": "The terms say the dictionary content is owned by the operator, and give no licence to reuse it.",
+    "evidence": "https://p8nda.com/terms"
+  },
+  "06-qibu": {
+    "credit": "chinese-poems.com (translator not named)",
+    "url": "http://www.chinese-poems.com/cz1.html",
+    "full": false,
+    "why": "The site says its translations are original to it and may be printed or downloaded for offline use, but gives no permission to republish them.",
+    "evidence": "http://www.chinese-poems.com/faq.html"
+  },
+  "08-youziyin": {
+    "credit": "Witter Bynner and Kiang Kang-hu, The Jade Mountain (1929)",
+    "url": "https://en.wikisource.org/wiki/The_Jade_Mountain/A_Traveller's_Song",
+    "full": true,
+    "why": "Published 1929, US public domain.",
+    "evidence": "https://en.wikisource.org/wiki/The_Jade_Mountain"
+  },
+  "09-lue": {
+    "credit": "James Legge, The Chinese Classics vol. 4, via University of Virginia",
+    "url": "https://cti.lib.virginia.edu/shijing/AnoShih.html",
+    "full": true,
+    "why": "The page says the English is from Legge's Chinese Classics vol. 4 (1898); published before 1931, so US public domain.",
+    "evidence": "https://cti.lib.virginia.edu/shijing/AnoShih.html"
+  },
+  "10-mugua": {
+    "credit": "James Legge, The Chinese Classics vol. 4, via University of Virginia",
+    "url": "https://cti.lib.virginia.edu/shijing/AnoShih.html",
+    "full": true,
+    "why": "The page says the English is from Legge's Chinese Classics vol. 4 (1898); published before 1931, so US public domain.",
+    "evidence": "https://cti.lib.virginia.edu/shijing/AnoShih.html"
+  },
+  "11-chunye": {
+    "credit": "Brendan O'Kane, via Mama Lisa's World",
+    "url": "https://www.mamalisa.com/blog/delighting-in-rain-on-a-spring-night-a-poem-by-the-chinese-poet-du-fu",
+    "full": false,
+    "why": "Modern translation; the site says all rights reserved.",
+    "evidence": "https://www.mamalisa.com/blog/delighting-in-rain-on-a-spring-night-a-poem-by-the-chinese-poet-du-fu"
+  },
+  "12-huangli": {
+    "credit": "chinese-poems.com (translator not named)",
+    "url": "http://www.chinese-poems.com/d29.html",
+    "full": false,
+    "why": "The site says its translations are original to it and may be printed or downloaded for offline use, but gives no permission to republish them.",
+    "evidence": "http://www.chinese-poems.com/faq.html"
+  },
+  "13-huaqing": {
+    "credit": "chinese-poems.com (translator not named)",
+    "url": "http://www.chinese-poems.com/d32.html",
+    "full": false,
+    "why": "The site says its translations are original to it and may be printed or downloaded for offline use, but gives no permission to republish them.",
+    "evidence": "http://www.chinese-poems.com/faq.html"
+  },
+  "14-emei": {
+    "credit": "Chinese Classical Literature blog (translator not named)",
+    "url": "https://chineseclassicalliterature.blogspot.com/2023/02/li-bai-to-moon-over-mount-emei-with.html",
+    "full": false,
+    "why": "No translator, licence or permission is stated.",
+    "evidence": "https://chineseclassicalliterature.blogspot.com/2023/02/li-bai-to-moon-over-mount-emei-with.html"
+  },
+  "15-baidi": {
+    "credit": "Witter Bynner and Kiang Kang-hu, The Jade Mountain (1929)",
+    "url": "https://en.wikisource.org/wiki/The_Jade_Mountain/Through_the_Yang-tsze_Gorges",
+    "full": true,
+    "why": "Published 1929, US public domain.",
+    "evidence": "https://en.wikisource.org/wiki/The_Jade_Mountain"
+  },
+  "16-yeyu": {
+    "credit": "chinese-poems.com (translator not named)",
+    "url": "http://www.chinese-poems.com/li2.html",
+    "full": false,
+    "why": "The site says its translations are original to it and may be printed or downloaded for offline use, but gives no permission to republish them.",
+    "evidence": "http://www.chinese-poems.com/faq.html"
+  },
+  "19-shihou": {
+    "credit": "Arthur Waley, A Hundred and Seventy Chinese Poems (1918), via Project Gutenberg",
+    "url": "https://www.gutenberg.org/ebooks/42290",
+    "full": true,
+    "why": "Project Gutenberg lists the book as public domain in the USA.",
+    "evidence": "https://www.gutenberg.org/ebooks/42290"
+  },
+  "20-liushijiu": {
+    "credit": "chinese-poems.com (translator not named)",
+    "url": "http://www.chinese-poems.com/bo2.html",
+    "full": false,
+    "why": "The site says its translations are original to it and may be printed or downloaded for offline use, but gives no permission to republish them.",
+    "evidence": "http://www.chinese-poems.com/faq.html"
+  },
+  "21-hetun": {
+    "credit": "Xu Yuanchong, Golden Treasury of Song, Yuan, Ming and Qing Poetry (2018), via Global Times",
+    "url": "https://globaltimes.cn/page/202202/1252866.shtml",
+    "full": false,
+    "why": "Modern translation (translator 1921-2021, book 2018); no licence stated.",
+    "evidence": "https://globaltimes.cn/page/202202/1252866.shtml"
+  },
+  "22-yuzhe": {
+    "credit": "tcfl.tingroom.com (translator not named)",
+    "url": "https://tcfl.tingroom.com/2014/03/1775.html",
+    "full": false,
+    "why": "No translator or licence is stated; the site gives its source only as \"Internet\".",
+    "evidence": "https://tcfl.tingroom.com/2014/03/1775.html"
+  },
+  "23-feng": {
+    "credit": "tcfl.tingroom.com (translator not named)",
+    "url": "https://tcfl.tingroom.com/2014/03/1746.html",
+    "full": false,
+    "why": "No translator or licence is stated.",
+    "evidence": "https://tcfl.tingroom.com/2014/03/1746.html"
+  },
+  "24-liangzhou": {
+    "credit": "Witter Bynner and Kiang Kang-hu, The Jade Mountain (1929)",
+    "url": "https://en.wikisource.org/wiki/The_Jade_Mountain/A_Song_of_Liang-chou",
+    "full": true,
+    "why": "Published 1929, US public domain.",
+    "evidence": "https://en.wikisource.org/wiki/The_Jade_Mountain"
+  },
+  "25-wanglun": {
+    "credit": "chinese-poems.com (translator not named)",
+    "url": "http://www.chinese-poems.com/lb7.html",
+    "full": false,
+    "why": "The site says its translations are original to it and may be printed or downloaded for offline use, but gives no permission to republish them.",
+    "evidence": "http://www.chinese-poems.com/faq.html"
+  },
+  "26-jingyesi": {
+    "credit": "chinese-poems.com (translator not named)",
+    "url": "http://www.chinese-poems.com/lb4.html",
+    "full": false,
+    "why": "The site says its translations are original to it and may be printed or downloaded for offline use, but gives no permission to republish them.",
+    "evidence": "http://www.chinese-poems.com/faq.html"
+  },
+  "27-yonge": {
+    "credit": "chinese-poems.com (translator not named)",
+    "url": "http://www.chinese-poems.com/lbw1.html",
+    "full": false,
+    "why": "The site says its translations are original to it and may be printed or downloaded for offline use, but gives no permission to republish them.",
+    "evidence": "http://www.chinese-poems.com/faq.html"
+  },
+  "28-chongyang": {
+    "credit": "Witter Bynner and Kiang Kang-hu, The Jade Mountain (1929)",
+    "url": "https://en.wikisource.org/wiki/The_Jade_Mountain/On_the_Mountain_Holiday",
+    "full": true,
+    "why": "Published 1929, US public domain. The page in english.txt names no translator, but the text matches this poem in The Jade Mountain.",
+    "evidence": "https://en.wikisource.org/wiki/The_Jade_Mountain"
+  },
+  "29-yuanri": {
+    "credit": "cn-poetry.com (translator not named)",
+    "url": "https://cn-poetry.com/wanganshi-poems/new-years-day.html",
+    "full": false,
+    "why": "The site offers CC BY-NC 4.0, but says some of its translations are of unconfirmed authorship and names no translator here, so it is unclear that it can license this one.",
+    "evidence": "https://www.cn-poetry.com/translators/"
+  },
+  "30-duzhuo": {
+    "credit": "Witter Bynner and Kiang Kang-hu, The Jade Mountain (1929)",
+    "url": "https://en.wikisource.org/wiki/The_Jade_Mountain/Drinking_Alone_with_the_Moon",
+    "full": true,
+    "why": "Published 1929, US public domain.",
+    "evidence": "https://en.wikisource.org/wiki/The_Jade_Mountain"
+  },
+  "31-shuidiao": {
+    "credit": "Qian Jia, Global Medieval Sourcebook, Stanford",
+    "url": "https://sourcebook.stanford.edu/text/su_shi_how_long_full_moon/",
+    "full": false,
+    "why": "Modern translation; the page's \"Permissions and License\" section is empty.",
+    "evidence": "https://sourcebook.stanford.edu/text/su_shi_how_long_full_moon/"
+  },
+  "32-wangyue": {
+    "credit": "Witter Bynner and Kiang Kang-hu, The Jade Mountain (1929)",
+    "url": "https://en.wikisource.org/wiki/The_Jade_Mountain/Looking_at_the_Moon_and_Thinking_of_One_Far_Away",
+    "full": true,
+    "why": "Published 1929, US public domain.",
+    "evidence": "https://en.wikisource.org/wiki/The_Jade_Mountain"
+  },
+  "33-shedi": {
+    "credit": "Witter Bynner and Kiang Kang-hu, The Jade Mountain (1929)",
+    "url": "https://en.wikisource.org/wiki/The_Jade_Mountain/Remembering_My_Brothers_on_a_Moonlight_Night",
+    "full": true,
+    "why": "Published 1929, US public domain.",
+    "evidence": "https://en.wikisource.org/wiki/The_Jade_Mountain"
+  },
+  "34-zhongqiuyue": {
+    "credit": "chinese-poems.com (translator not named)",
+    "url": "http://www.chinese-poems.com/s10.html",
+    "full": false,
+    "why": "The site says its translations are original to it and may be printed or downloaded for offline use, but gives no permission to republish them.",
+    "evidence": "http://www.chinese-poems.com/faq.html"
+  },
+  "36-chunjiang": {
+    "credit": "Xu Yuanchong, via Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/The_Moon_over_the_River_on_a_Spring_Night",
+    "full": false,
+    "why": "Modern translation (translator 1921-2021); nothing shows the translator's own permission.",
+    "evidence": "https://en.wikipedia.org/wiki/The_Moon_over_the_River_on_a_Spring_Night"
+  },
+  "37-fengqiao": {
+    "credit": "Witter Bynner and Kiang Kang-hu, The Jade Mountain (1929)",
+    "url": "https://en.wikisource.org/wiki/The_Jade_Mountain/A_Night-Mooring_near_Maple_Bridge",
+    "full": true,
+    "why": "Published 1929, US public domain.",
+    "evidence": "https://en.wikisource.org/wiki/The_Jade_Mountain"
+  },
+  "38-shanju": {
+    "credit": "Witter Bynner and Kiang Kang-hu, The Jade Mountain (1929)",
+    "url": "https://en.wikisource.org/wiki/The_Jade_Mountain/An_Autumn_Evening_in_the_Mountains",
+    "full": true,
+    "why": "Published 1929, US public domain.",
+    "evidence": "https://en.wikisource.org/wiki/The_Jade_Mountain"
+  },
+  "39-zhuliguan": {
+    "credit": "Witter Bynner and Kiang Kang-hu, The Jade Mountain (1929)",
+    "url": "https://en.wikisource.org/wiki/The_Jade_Mountain/In_a_Retreat_among_Bamboos",
+    "full": true,
+    "why": "Published 1929, US public domain.",
+    "evidence": "https://en.wikisource.org/wiki/The_Jade_Mountain"
+  },
+  "40-niaoming": {
+    "credit": "chinese-poems.com (translator not named)",
+    "url": "http://www.chinese-poems.com/ww11.html",
+    "full": false,
+    "why": "The site says its translations are original to it and may be printed or downloaded for offline use, but gives no permission to republish them.",
+    "evidence": "http://www.chinese-poems.com/faq.html"
+  },
+  "41-mujiang": {
+    "credit": "chinese-poems.com (translator not named)",
+    "url": "http://www.chinese-poems.com/bj11.html",
+    "full": false,
+    "why": "The site says its translations are original to it and may be printed or downloaded for offline use, but gives no permission to republish them.",
+    "evidence": "http://www.chinese-poems.com/faq.html"
+  },
+  "42-change": {
+    "credit": "Witter Bynner and Kiang Kang-hu, The Jade Mountain (1929)",
+    "url": "https://en.wikisource.org/wiki/The_Jade_Mountain/To_the_Moon_Goddess",
+    "full": true,
+    "why": "Published 1929, US public domain.",
+    "evidence": "https://en.wikisource.org/wiki/The_Jade_Mountain"
+  },
+  "43-yueye": {
+    "credit": "Witter Bynner and Kiang Kang-hu, The Jade Mountain (1929)",
+    "url": "https://en.wikisource.org/wiki/The_Jade_Mountain/A_Moonlight_Night",
+    "full": true,
+    "why": "Published 1929, US public domain.",
+    "evidence": "https://en.wikisource.org/wiki/The_Jade_Mountain"
+  },
+  "44-yuechu": {
+    "credit": "James Legge, The Chinese Classics vol. 4, via University of Virginia",
+    "url": "https://cti.lib.virginia.edu/shijing/AnoShih.html",
+    "full": true,
+    "why": "The page says the English is from Legge's Chinese Classics vol. 4 (1898); published before 1931, so US public domain.",
+    "evidence": "https://cti.lib.virginia.edu/shijing/AnoShih.html"
+  },
+  "45-zhongqiuye": {
+    "credit": "chinese-poems.com (translator not named)",
+    "url": "http://www.chinese-poems.com/lq2.html",
+    "full": false,
+    "why": "The site says its translations are original to it and may be printed or downloaded for offline use, but gives no permission to republish them.",
+    "evidence": "http://www.chinese-poems.com/faq.html"
+  }
+}

@@ -76,17 +76,17 @@ h2 [lang] { font-family: var(--han); font-weight: 400; }
 textarea { width: 100%; font: inherit; padding: 8px; margin-bottom: 8px; background: none; color: inherit; border: 1px solid var(--edge); border-radius: 6px; resize: vertical; }
 .all { background: var(--pane); padding: 20px; margin: 8px; display: block; }
 
-.multi-panel { border: 0; padding: 0; background: none; color: var(--text); width: min(660px, calc(100vw - 20px)); max-width: none; max-height: none; margin: 8vh auto auto; }
+.multi-panel { overflow: hidden; border: 0; padding: 0; background: none; color: var(--text); width: min(660px, calc(100vw - 20px)); max-width: none; max-height: none; margin: 8vh auto auto; }
 .multi-panel.small { width: min(420px, calc(100vw - 20px)); }
 .multi-panel::backdrop { background: rgb(5 20 17 / .6); }
-.multi-sheet { background: var(--pane); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; max-height: 80dvh; box-shadow: 0 20px 60px rgb(0 0 0 / .45); }
+.multi-sheet { background: var(--pane); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; max-height: 80dvh; }
 .multi-bar { display: flex; gap: 8px; align-items: center; padding: 10px; border-bottom: 1px solid var(--edge); }
 .multi-bar button { min-height: 38px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 6px; background: none; white-space: nowrap; }
 .multi-search { flex: 1; min-width: 0; display: flex; align-items: center; } .multi-search > span { display: none; }
 .multi-filter { width: 100%; font: inherit; font-size: 17px; padding: 6px 8px; border: 0; outline: 0; background: none; color: inherit; }
 .multi-list { overflow: auto; overscroll-behavior: contain; padding: 6px; }
 .multi-head { padding: 6px 10px; font-weight: 600; }
-.multi-opt { display: flex; align-items: center; gap: 12px; padding: 7px 10px; border-radius: 5px; cursor: pointer; }
+.multi-opt { position: relative; display: flex; align-items: center; gap: 12px; padding: 7px 10px; border-radius: 5px; cursor: pointer; }
 .multi-opt input { position: absolute; opacity: 0; pointer-events: none; }
 .multi-opt .tick { width: 1em; visibility: hidden; color: var(--seal); } .multi-opt:has(:checked) .tick { visibility: visible; }
 .multi-opt.active, .multi-opt:hover { background: var(--bar); }
