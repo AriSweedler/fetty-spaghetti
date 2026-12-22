@@ -34,6 +34,7 @@ class Site(unittest.TestCase):
             p, html = self.page()
             self.assertNotIn("Secret line", html)
             self.assertEqual(set(p["drawings"]), {"chinese", "chinese-pinyin"})
+            self.assertEqual("+ English ↗" in html, bool(rights))
 
     def test_a_free_translation_is_shown_and_escaped(self):
         self.put("facts/rights.json", {"01-one": {"full": True, "url": "https://x.example/a", "credit": "Someone"}})
@@ -51,13 +52,20 @@ class Site(unittest.TestCase):
     def test_drawing_keeps_stroke_order_and_dots(self):
         self.assertEqual(build.drawing(SVG), "M-424-544l3 1 2 3M20 40l1 0")
 
-    def test_commentary_is_text_not_markup(self):
-        self.put("commentary/01-one.md", "Hi *there* <script>x</script>\n\n[a](https://a.example) [b](javascript:x)")
+    def test_commentary_is_posts_in_order_and_text_not_markup(self):
+        d = self.here / "commentary/01-one"
+        d.mkdir()
+        (d / "2026-12-23-bo-li.md").write_text("Later <script>x</script> [b](javascript:x)")
+        (d / "2026-12-22-ari-2.md").write_text("Hi *there*\n\n[a](https://a.example)")
         html = self.page()[1]
+        self.assertLess(html.index("Ari <time"), html.index("Bo Li <time"))
         self.assertIn("<em>there</em>", html)
-        self.assertNotIn("<script>x", html)
         self.assertIn('href="https://a.example"', html)
+        self.assertNotIn("<script>x", html)
         self.assertNotIn('href="javascript', html)
+        self.assertIn("No commentary yet", self.page(1)[1])
+        (d / "hello.md").write_text("no date")
+        with self.assertRaises(build.BuildError): self.page()
 
     def test_facts_carry_their_sources(self):
         self.put("facts/01-one.json", {"facts": [{"text": "A fact.", "source": "S", "url": "https://s.example"}]})

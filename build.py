@@ -2,14 +2,14 @@
 """Compile the poem tree into a static site: docs/, which GitHub Pages serves.
 
     build.py                 build docs/
-    build.py --serve         build, then serve on http://127.0.0.1:8305 and rebuild when a source changes;
-                             commentary can be written on the page, and is saved to commentary/NN-slug.md
+    build.py --serve         build, then serve on http://127.0.0.1:8305 and rebuild when a source changes
     build.py --poems DIR     another poem tree
 
 Reads poems/NN-slug/{chinese,pinyin,english}.txt and gcode/preview/*.svg from the tree, and facts/, tags.json and
 commentary/ from here. Only the standard library, and esbuild for src/ (npm ci --ignore-scripts).
 """
 import argparse, html, json, re, shutil, subprocess, sys, tempfile, threading, unicodedata
+from datetime import date
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote
@@ -34,6 +34,17 @@ class BuildError(Exception): pass
 def is_hanzi(c): return "\u3400" <= c <= "\u9fff" or c == "〇"
 def plain(s): return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
 def era(s): return "tang" if "Tang" in s else slugify(s.split("(")[0])
+def posts(folder):
+    """A poem's commentary, oldest first: one post a file, named YYYY-MM-DD-name.md (-2 and on for more that day)."""
+    out = []
+    for f in sorted(folder.glob("*.md")):
+        m = re.fullmatch(r"(\d{4}-\d\d-\d\d)-([a-z][a-z-]*?)(?:-\d+)?", f.stem)
+        if not m: raise BuildError(f"{f}: name a post YYYY-MM-DD-name.md")
+        text = f.read_text(encoding="utf-8").strip()
+        if text: out.append({"date": date.fromisoformat(m[1]), "by": m[2].replace("-", " ").title(), "text": text})
+    return out
+
+
 def slugify(s): return re.sub(r"[^a-z0-9]+", "-", plain(s).lower()).strip("-")
 
 
@@ -77,8 +88,7 @@ def load(tree, here=HERE):
         p["poet_name"] = p["poet"].get("name") or plain(p["pinyin"]["author"]).title()
         p["title_en"] = p["english"]["title"] if p["english"] else plain(p["pinyin"]["title"]).capitalize()
         p["facts"] = read_json(here / "facts" / f"{d.name}.json", {})
-        c = here / "commentary" / f"{d.name}.md"
-        p["commentary"] = c.read_text(encoding="utf-8").strip() if c.exists() else ""
+        p["posts"] = posts(here / "commentary" / d.name)
         dynasty = p["poet"].get("dynasty")
         p["tags"] = list(dict.fromkeys([*tags.get(d.name, []), slugify(p["poet_name"].split("(")[0]), *([era(dynasty)] if dynasty else [])]))
         p["drawings"] = {}
@@ -128,8 +138,12 @@ def svg(path):
 def pane_note(p):
     pick = "".join(f'<button type="button" data-version="{v}"{" aria-pressed=true" if v == "chinese" else ""}>{e(VERSIONS[v][0])}</button>'
                    for v in p["drawings"])
-    return (f'<div class="bar"><div class="seg" role="group" aria-label="Version">{pick}</div>'
-            f'<button type="button" class="draw" data-draw>Draw it</button></div>{svg(p["drawings"]["chinese"])}'
+    r = p["rights"]
+    if p["english"] and not p["whole"] and r.get("url"):
+        pick += (f'<a href="{e(r["url"])}" target="_blank" rel="noopener" title="Not free to copy here. Opens {e(r["credit"])}">'
+                 '+ English ↗</a>')
+    return (f'<div class="bar scrub"><button type="button" class="draw" data-draw title="Tap to draw it, or hold and slide">Draw it →</button>'
+            f'<div class="seg" role="group" aria-label="Version">{pick}</div></div>{svg(p["drawings"]["chinese"])}'
             f'<p class="hint">{p["drawings"]["chinese"].count("M")} pen strokes, each character in its proper stroke order.</p>')
 
 
@@ -170,7 +184,7 @@ def pane_poet(p, poems):
 
 
 def poem_list(poems):
-    return '<ul class="poems">' + "".join(f'<li><a href="/{q["slug"]}/" data-go="{q["slug"]}"><b>{q["number"]}</b> <span lang="zh-Hans">'
+    return '<ul class="poems">' + "".join(f'<li><a href="/{q["slug"]}/" data-go="{q["slug"]}" title="{e(q["zh"]["title"])} {e(q["title_en"])}"><b>{q["number"]}</b> <span lang="zh-Hans">'
                                           f'{e(q["zh"]["title"])}</span> {e(q["title_en"])}</a></li>' for q in poems) + "</ul>"
 
 
@@ -185,13 +199,15 @@ def pane_links(p, poems):
     seen = {}
     for u, t in links: seen.setdefault(u, t)
     near = sorted((q for q in poems if q is not p), key=lambda q: (-len(set(q["tags"]) & set(p["tags"])), q["number"]))[:4]
-    return (f'<div class="tags">{tags}</div><h3>Links</h3><ul class="out">' + "".join(f"<li>{link(u, t)}</li>" for u, t in seen.items())
-            + f"</ul><h3>Similar poems</h3>{poem_list(near)}")
+    cards = {"Tags": f'<div class="tags">{tags}</div>', "Links": f'<ul class="out">{"".join(f"<li>{link(u, t)}</li>" for u, t in seen.items())}</ul>',
+             "Similar poems": poem_list(near)}
+    return "".join(f'<section class="card"><h2>{k}</h2>{v}</section>' for k, v in cards.items())
 
 
 def pane_commentary(p):
-    text = markdown(p["commentary"]) if p["commentary"] else '<p class="away">No commentary yet.</p>'
-    return f'<div class="words">{text}</div><template data-source>{e(p["commentary"])}</template>'
+    if not p["posts"]: return '<p class="away">No commentary yet.</p>'
+    return "".join(f'<article class="post"><h2>{e(x["by"])} <time datetime="{x["date"]}">{x["date"]:%b} {x["date"].day}, {x["date"].year}</time></h2>'
+                   f'{markdown(x["text"])}</article>' for x in p["posts"])
 
 
 def haiku(): return '<p class="haiku">' + "<br>".join(HAIKU) + "</p>"
@@ -212,7 +228,7 @@ def page(p, poems, css, script):
 <meta name="theme-color" content="#1d4841"><link rel="canonical" href="https://{HOST}/{p["slug"]}/">
 <link rel="icon" href="{ICON}">
 <style>{css}</style>
-<script>try{{if(innerWidth>899&&localStorage.getItem("layout"))document.documentElement.className="wait"}}catch(e){{}}</script>
+<script>try{{if(innerWidth>899&&localStorage.getItem("panes"))document.documentElement.className="wait"}}catch(e){{}}</script>
 <script type="module" src="{script}"></script></head>
 <body data-slug="{p["slug"]}"><header>
 <a class="home" href="/" title="A random poem you have not seen">Fetty Spaghetti</a>
@@ -220,7 +236,7 @@ def page(p, poems, css, script):
 <nav aria-label="Poems"><a data-step="prev" href="/{before["slug"]}/" rel="prev" title="Previous (←)">←<span> Prev</span></a>
 <button type="button" class="pick" data-pick title="Choose a poem (/)"><b>{p["number"]}</b> <span lang="zh-Hans">{e(p["zh"]["title"])}</span> <i>{e(p["title_en"])}</i></button>
 <a data-step="next" href="/{after["slug"]}/" rel="next" title="Next (→)"><span>Next </span>→</a>
-<button type="button" data-random title="Random (R)">Random</button></nav>
+<button type="button" data-random title="Random (R)" aria-label="Random"><i aria-hidden="true">🎲</i><span>Random</span></button></nav>
 <div class="tools"><span class="seen" data-seen></span><button type="button" data-forget hidden>Reset viewed</button>
 <button type="button" data-panes hidden>Panes</button></div>
 </header>{haiku()}<main>{panes}</main></body></html>
@@ -294,14 +310,15 @@ def build(tree, out):
 # ---------------------------------------------------------------- the local server
 
 def newest(tree):
-    files = [HERE / "tags.json", Path(__file__), *HERE.glob("src/*"), *HERE.glob("facts/*.json"), *HERE.glob("commentary/*.md"),
+    files = [HERE / "tags.json", Path(__file__), *HERE.glob("src/*"), *HERE.glob("facts/*.json"), *HERE.glob("commentary/*/*.md"),
              *tree.glob("*/*.txt"), *tree.glob("*/gcode/preview/*.svg")]
     return max(f.stat().st_mtime for f in files if f.exists()), len(files)
 
 
 def serve(tree, out, port):
     lock = threading.Lock()
-    state = {"at": newest(tree), "slugs": {p["slug"] for p in build(tree, out)}}
+    state = {"at": newest(tree)}
+    build(tree, out)
 
     class Handler(SimpleHTTPRequestHandler):
         def __init__(self, *a, **k): super().__init__(*a, directory=str(out), **k)
@@ -314,32 +331,11 @@ def serve(tree, out, port):
 
         def do_GET(self):
             if not self.mine(): return self.send_error(403)
-            if self.path == "/__edit":
-                self.send_response(204)
-                return self.end_headers()
             with lock:                           # one build at a time, and nothing is read during one
                 if self.path.endswith("/") and newest(tree) != state["at"]:
                     state["at"] = newest(tree)
-                    try: state["slugs"] = {p["slug"] for p in build(tree, out)}
-                    except (BuildError, subprocess.CalledProcessError) as x: print(f"error: {x}", file=sys.stderr)
+                    subprocess.run([sys.executable, __file__, "--poems", tree])       # afresh, so edits to this file count too
                 super().do_GET()
-
-        def do_POST(self):
-            """Save one poem's commentary. Only this server's own pages may."""
-            slug = self.path.removeprefix("/__commentary/")
-            ok = self.mine() and self.headers.get("Origin") in (f"http://127.0.0.1:{port}", f"http://localhost:{port}")
-            if not ok or slug not in state["slugs"]: return self.send_error(403)
-            size = int(self.headers.get("Content-Length") or 0)
-            if size > 100_000: return self.send_error(413)
-            text = self.rfile.read(size).decode("utf-8").strip()
-            f = HERE / "commentary" / f"{slug}.md"
-            if text: f.write_text(text + "\n", encoding="utf-8")
-            else: f.unlink(missing_ok=True)
-            body = pane_commentary({"commentary": text}).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(body)
 
     print(f"http://127.0.0.1:{port}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

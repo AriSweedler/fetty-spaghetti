@@ -12,6 +12,7 @@ main.docked { display: block; padding: 0; margin: 0 8px 8px; overflow: hidden; }
 .lm_header .lm_tab:hover { color: var(--text); }
 .lm_header .lm_controls { top: 0; right: 4px; display: flex; height: 32px; align-items: center; }
 .lm_header .lm_controls > * { width: 26px; height: 26px; display: grid; place-items: center; color: var(--soft); cursor: pointer; }
+.lm_header .lm_controls > .lm_close { display: none; }
 .lm_header .lm_controls > *:hover { color: var(--text); }
 .lm_controls .lm_maximise::before { content: "⤢"; font-size: 16px; }
 .lm_maximised .lm_controls .lm_maximise::before { content: "⤡"; }

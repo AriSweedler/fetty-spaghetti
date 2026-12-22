@@ -10,7 +10,7 @@ story, its poet and a drawing of the note. The poems are by their poets; only th
 ```
 npm ci --ignore-scripts     # esbuild and Golden Layout
 python3 build.py            # the poem tree -> docs/, which GitHub Pages serves from main
-python3 build.py --serve    # http://127.0.0.1:8305, rebuilt on change; commentary can be written on the page
+python3 build.py --serve    # http://127.0.0.1:8305, rebuilt on change
 npm test
 ```
 
@@ -20,7 +20,7 @@ npm test
 | facts and poets, each with its source | `facts/` |
 | which translations may be shown in full | `facts/rights.json`; the others are linked, not copied |
 | tags | `tags.json` |
-| commentary | `commentary/NN-slug.md`: paragraphs, `*emphasis*`, `[links](https://…)` |
+| commentary | one post a file, `commentary/NN-slug/YYYY-MM-DD-name.md`: paragraphs, `*emphasis*`, `[links](https://…)` |
 
 Each poem is a complete page of about 11 KB, readable before any script runs. The panes are
 [Golden Layout](https://golden-layout.com), fetched afterwards on wide screens; phones get the panes one above another.

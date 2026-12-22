@@ -12,7 +12,7 @@ const store = {
 };
 const panes = new Map($$(".pane").map((el) => [el.dataset.pane, el]));       // kept here even while a pane is closed
 const inPanes = (s) => [...panes.values()].flatMap((p) => $$(s, p));
-let slug = document.body.dataset.slug, layout, editable = false;
+let slug = document.body.dataset.slug, layout;
 
 // ---- moving between poems
 
@@ -49,7 +49,6 @@ function arrived() {
   applyShow();
   const version = store.get("version", "chinese");
   if (version !== "chinese" && inPanes(`[data-version="${version}"]`).length) setVersion(version, false);
-  if (editable) addEdit();
   const near = () => { for (const n of [1, -1]) fetchPoem(step(slugs, slug, n)).catch(() => {}); };
   if (!navigator.connection?.saveData) (window.requestIdleCallback ?? setTimeout)(near);
 }
@@ -71,7 +70,7 @@ function pick(query = "") {
   menu = createMenu({
     title: "Choose a poem", placeholder: "Number, title, poet, pinyin or #tag", cls: "picker", picked: [slug], removeOnClose: true, done: false,
     groups: [{ options: poems.map((p) => ({ value: p.s, label: p.en, search: p.q, tags: p.t,
-      html: `<b>${p.n}</b><span class="t"><span lang="zh-Hans">${esc(p.zh)}</span> ${esc(p.en)}<small>${esc(p.by)} ${p.t.slice(0, 4).map((t) => `#${esc(t)}`).join(" ")}</small></span>${seen.has(p.s) ? '<em>viewed</em>' : ""}` })) }],
+      html: `<b>${p.n}</b><span class="t">${esc(p.en)}<small>${esc(p.by)} ${p.t.slice(0, 4).map((t) => `#${esc(t)}`).join(" ")}</small></span><span class="han" lang="zh-Hans">${esc(p.zh)}</span><em>${seen.has(p.s) ? "viewed" : ""}</em>` })) }],
     onPick: (s) => { if (s !== slug) go(s); },
   });
   menu.open();
@@ -101,51 +100,82 @@ async function setVersion(v, remember = true) {
   $(".hint", note).textContent = `${path.getAttribute("d").split("M").length - 1} pen strokes, each character in its proper stroke order.`;
 }
 
-// ---- drawing the note as the plotter does
+// ---- drawing the note as the plotter does: a tap plays it; held, the button is the handle of a slider over the bar
 
-let drawing;
+let drawing, press;
+const drawButton = () => $("[data-draw]", panes.get("note"));
+
+function startDrawing() {
+  const path = $(".paper path", panes.get("note")), whole = path.getAttribute("d");
+  const strokes = polylines(whole), total = strokes.reduce((n, s) => n + s.length, 0);
+  drawing = { path, whole, strokes, total, at: 0, speed: total / Math.min(40000, Math.max(12000, total * 0.9)) };   // 12 to 40 s in all
+  drawButton().parentElement.classList.add("on");
+  drawTo(0);
+}
 function stopDrawing() {
   if (!drawing) return;
   cancelAnimationFrame(drawing.frame);
   drawing.path.setAttribute("d", drawing.whole);
-  $("[data-draw]", panes.get("note")).textContent = "Draw it";
-  drawing = null;
+  drawing = press = null;
+  const b = drawButton();
+  b.textContent = "Draw it →";
+  b.style.transform = "";
+  b.parentElement.classList.remove("on");
 }
-function draw() {
-  if (drawing) return stopDrawing();
-  const path = $(".paper path", panes.get("note")), whole = path.getAttribute("d");
-  const strokes = polylines(whole), total = strokes.reduce((n, s) => n + s.length, 0);
-  const speed = total / Math.min(40000, Math.max(12000, total * 0.9));        // units per ms: 12 to 40 seconds in all
-  const start = performance.now();
-  drawing = { path, whole };
-  $("[data-draw]", panes.get("note")).textContent = "Stop";
+const travel = () => { const b = drawButton(); return Math.max(1, b.parentElement.clientWidth - b.offsetWidth); };
+function drawTo(share) {
+  share = Math.min(1, Math.max(0, share));
+  drawing.at = share * drawing.total;
+  drawing.path.setAttribute("d", reveal(drawing.strokes, drawing.at));
+  const b = drawButton();
+  b.style.transform = `translateX(${share * travel()}px)`;
+  b.parentElement.style.setProperty("--at", `${share * travel() + b.offsetWidth / 2}px`);
+  b.textContent = drawing.playing ? "Stop" : `← ${Math.round(share * 100)}% →`;
+}
+function play() {
+  drawing.playing = true;
+  let last = performance.now();
   const tick = (now) => {
-    const at = (now - start) * speed;
-    if (at >= total) return stopDrawing();
-    path.setAttribute("d", reveal(strokes, at));
+    const at = drawing.at + Math.max(0, now - last) * drawing.speed;
+    last = now;
+    if (at >= drawing.total) return stopDrawing();
+    drawTo(at / drawing.total);
     drawing.frame = requestAnimationFrame(tick);
   };
   drawing.frame = requestAnimationFrame(tick);
 }
+function pause() { cancelAnimationFrame(drawing.frame); drawing.playing = false; }
 
-// ---- commentary, written only on the local server
-
-function addEdit() {
-  const body = $(".body", panes.get("commentary"));
-  if ($("[data-edit]", body)) return;
-  body.insertAdjacentHTML("beforeend", '<button type="button" data-edit>Write</button>');
+function slide() {
+  clearTimeout(press.timer);
+  press.sliding = true;
+  if (drawing) pause(); else startDrawing();
+  press.from = drawing.at / drawing.total;
+  drawTo(press.from);
 }
-function edit() {
-  const body = $(".body", panes.get("commentary")), text = $("[data-source]", body).content.textContent;
-  body.innerHTML = `<form data-save="${slug}"><textarea aria-label="Commentary" rows="10" placeholder="Paragraphs, *emphasis* and [links](https://…)"></textarea><button>Save</button></form>`;
-  $("textarea", body).value = text;
-  $("textarea", body).focus();
-}
-async function save(form) {
-  const s = form.dataset.save, r = await fetch(`/__commentary/${s}`, { method: "POST", body: $("textarea", form).value }).catch(() => null);
-  if (!r?.ok) { $("button", form).textContent = "Not saved. Try again"; return; }
-  cache.delete(s);
-  if (s === slug) { $(".body", panes.get("commentary")).innerHTML = await r.text(); addEdit(); }
+document.addEventListener("pointerdown", (ev) => {
+  const b = ev.target.closest?.("[data-draw]");
+  if (!b || ev.button || !ev.isPrimary) return;
+  b.setPointerCapture(ev.pointerId);
+  press = { x: ev.clientX, timer: setTimeout(slide, 180) };
+});
+document.addEventListener("pointermove", (ev) => {
+  if (!press || press.done || !ev.isPrimary) return;
+  const dx = ev.clientX - press.x;
+  if (!press.sliding && Math.abs(dx) > 4) slide();
+  if (press.sliding) drawTo(press.from + dx / travel());
+});
+for (const t of ["pointerup", "pointercancel"]) document.addEventListener(t, (ev) => {
+  if (!press || press.done || !ev.isPrimary) return;
+  clearTimeout(press.timer);
+  if (press.sliding) { press.done = true; play(); } else if (t === "pointercancel") press = null;
+});
+document.addEventListener("contextmenu", (ev) => { if (press && ev.target.closest?.("[data-draw]")) ev.preventDefault(); });
+function tapDraw() {                             // the click that ends a slide is not a tap
+  const slid = press?.sliding;
+  press = null;
+  if (slid) return;
+  if (drawing) stopDrawing(); else { startDrawing(); play(); }
 }
 
 // ---- events
@@ -161,8 +191,7 @@ document.addEventListener("click", (ev) => {
   else if ("pick" in d) pick();
   else if (d.tag) pick(`#${d.tag}`);
   else if (d.version) setVersion(d.version);
-  else if ("draw" in d) draw();
-  else if ("edit" in d) edit();
+  else if ("draw" in d) tapDraw();
   else if ("forget" in d) { store.set("viewed", [slug]); showSeen(); }
   else if ("panes" in d) paneMenu();
 });
@@ -172,11 +201,15 @@ document.addEventListener("change", (ev) => {
   store.set("show", { ...store.get("show", {}), [k]: ev.target.checked });
   applyShow();
 });
-document.addEventListener("submit", (ev) => { if (ev.target.dataset.save) { ev.preventDefault(); save(ev.target); } });
 document.addEventListener("keydown", (ev) => {
   if (ev.defaultPrevented || $("dialog[open]") || ev.altKey || ev.target.closest?.("input:not([type=checkbox]), textarea")) return;
   if (ev.key === "k" && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); pick(); return; }
   if (ev.metaKey || ev.ctrlKey) return;
+  if (drawing && ev.target === drawButton() && ev.key.startsWith("Arrow")) {
+    ev.preventDefault();
+    pause();
+    return drawTo(drawing.at / drawing.total + (["ArrowRight", "ArrowUp"].includes(ev.key) ? .02 : -.02));
+  }
   if (ev.key === "ArrowRight") go(step(slugs, slug, 1));
   else if (ev.key === "ArrowLeft") go(step(slugs, slug, -1));
   else if (ev.key === "r") random();
@@ -185,7 +218,7 @@ document.addEventListener("keydown", (ev) => {
 addEventListener("popstate", () => { const s = location.pathname.split("/")[1]; if (slugs.includes(s) && s !== slug) go(s, false); });
 
 let touch;
-addEventListener("touchstart", (ev) => { touch = ev.touches.length === 1 && !$("dialog[open]") ? [ev.touches[0].clientX, ev.touches[0].clientY] : null; }, { passive: true });
+addEventListener("touchstart", (ev) => { touch = ev.touches.length === 1 && !$("dialog[open]") && !ev.target.closest?.("[data-draw]") ? [ev.touches[0].clientX, ev.touches[0].clientY] : null; }, { passive: true });
 addEventListener("touchend", (ev) => {
   if (!touch || layout) return;
   const x = ev.changedTouches[0].clientX - touch[0], y = ev.changedTouches[0].clientY - touch[1];
@@ -218,4 +251,3 @@ wide.addEventListener("change", dock);
 
 arrived();
 dock();
-if (["localhost", "127.0.0.1"].includes(location.hostname)) fetch("/__edit").then((r) => { if (r.status === 204) { editable = true; addEdit(); } }).catch(() => {});
