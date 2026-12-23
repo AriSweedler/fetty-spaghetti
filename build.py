@@ -156,14 +156,14 @@ def pane_poem(p):
                       for k, t in (("zh", "汉字"), ("py", "Pinyin"), ("en", "English")))
     body = "".join(f"<p>{ruby(z, y)}</p>" for z, y in zip(p["zh"]["body"], py["body"]))
     spoken = "".join(f"<p>{e(y)}</p>" for y in py["body"])
-    out = (f'<div class="bar toggles">{toggles}</div><div class="zh" lang="zh-Hans"><h2>{ruby(p["zh"]["title"], py["title"])}</h2>'
-           f'<p class="by">{ruby(p["zh"]["author"], py["author"])}</p>{body}</div><div class="spoken" lang="zh-Latn">{spoken}</div>')
+    out = (f'<div class="bar toggles">{toggles}</div><div class="zh" lang="zh-Hans"><div class="title"><h2>{ruby(p["zh"]["title"], py["title"])}</h2>'
+           f'<p class="by">{ruby(p["zh"]["author"], py["author"])}</p></div>{body}</div><div class="spoken" lang="zh-Latn">{spoken}</div>')
     en, r = p["english"], p["rights"]
     if p["whole"]:
         lines = "".join(f"<p>{e(l)}</p>" for l in en["body"])
-        out += f'<div class="en"><h2>{e(en["title"])}</h2>{lines}<cite>{link(r["url"], r["credit"])}</cite></div>'
+        out += f'<div class="en"><h2 class="title">{e(en["title"])}</h2>{lines}<cite>{link(r["url"], r["credit"])}</cite></div>'
     elif en and r.get("url"):
-        out += (f'<div class="en"><h2>{e(en["title"])}</h2><p class="away">This translation belongs to its translator, so it is not '
+        out += (f'<div class="en"><h2 class="title">{e(en["title"])}</h2><p class="away">This translation belongs to its translator, so it is not '
                 f'copied here.</p><p>{link(r["url"], "Read it at " + r["credit"], "go")}</p></div>')
     else: out += '<div class="en"><p class="away">No published English translation found yet.</p></div>'
     return out
@@ -253,7 +253,7 @@ def page(p, poems, css, script):
 <button type="button" data-random title="Random (R)" aria-label="Random"><i aria-hidden="true">🎲</i><span>Random</span></button></nav>
 <div class="tools"><span class="seen" data-seen></span><button type="button" data-forget data-danger="Really reset?" hidden>Reset<span>viewed</span></button>
 <button type="button" data-panes hidden>Panes</button></div>
-</header>{haiku()}<main>{panes}</main></body></html>
+</header><main>{panes}</main></body></html>
 '''
 
 
