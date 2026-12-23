@@ -51,9 +51,9 @@ class Site(unittest.TestCase):
 
     def test_shape_is_counted_from_the_characters(self):
         poem = lambda *body, title="夜雨": build.shape({"title": title, "body": list(body)})
-        self.assertEqual(poem("君问归期，巴山夜雨。", "何当共剪，却话巴山。"), ["rectangle", "quatrain"])
-        self.assertEqual(poem(*["空山新雨，天气晚来。"] * 4), ["rectangle", "octave"])
-        self.assertEqual(poem("君问归期，巴山夜雨。", "何当共剪，却话巴山。", title="夜雨（节选）"), ["rectangle"])
+        self.assertEqual(poem("君问归期，巴山夜雨。", "何当共剪，却话巴山。"), ["quatrain"])
+        self.assertEqual(poem(*["空山新雨，天气晚来。"] * 4), ["octave"])
+        self.assertEqual(poem("君问归期，巴山夜雨。", "何当共剪，却话巴山。", title="夜雨（节选）"), [])
         self.assertEqual(poem("鹅，鹅，鹅，", "曲项向天歌。"), [])
 
     def test_a_short_link_goes_to_the_poem(self):

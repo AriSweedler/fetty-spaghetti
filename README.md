@@ -19,7 +19,7 @@ npm test
 | poems, pinyin, English, drawings | the plotter's poem tree, `--poems DIR` |
 | facts and poets, each with its source | `facts/` |
 | which translations may be shown in full | `facts/rights.json`; the others are linked, not copied |
-| tags | `tags.json`; `rectangle`, `quatrain` and `octave` are counted from the characters |
+| tags | `tags.json`; `quatrain` and `octave` are counted from the characters |
 | commentary | one post a file, `commentary/NN-slug/YYYY-MM-DD-name.md`: paragraphs, `*emphasis*`, `[links](https://…)` |
 
 Each poem is a complete page of about 11 KB, readable before any script runs. The panes are

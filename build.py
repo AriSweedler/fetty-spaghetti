@@ -49,11 +49,10 @@ def posts(folder):
 
 
 def shape(zh):
-    """Tags for a poem whose lines all have as many characters: a rectangle, and a quatrain or an octave if it is whole."""
+    """The tag of a whole poem of four or eight lines, all with as many characters: a quatrain or an octave."""
     rows = [n for n in (sum(map(is_hanzi, r)) for l in zh["body"] for r in re.split(r"[^\u3400-\u9fff〇]+", l)) if n]
-    if len(rows) < 2 or len(set(rows)) > 1: return []
-    whole = "节选" not in zh["title"]
-    return ["rectangle", *([{4: "quatrain", 8: "octave"}[len(rows)]] if whole and len(rows) in (4, 8) else [])]
+    if len(set(rows)) != 1 or "节选" in zh["title"]: return []
+    return {4: ["quatrain"], 8: ["octave"]}.get(len(rows), [])
 
 
 def slugify(s): return re.sub(r"[^a-z0-9]+", "-", plain(s).lower()).strip("-")
