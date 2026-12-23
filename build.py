@@ -200,8 +200,8 @@ def pane_links(p, poems):
     seen = {}
     for u, t in links: seen.setdefault(u, t)
     near = sorted((q for q in poems if q is not p), key=lambda q: (-len(set(q["tags"]) & set(p["tags"])), q["number"]))[:4]
-    cards = {"Tags": f'<div class="tags">{tags}</div>', "Links": f'<ul class="out">{"".join(f"<li>{link(u, t)}</li>" for u, t in seen.items())}</ul>',
-             "Similar poems": poem_list(near)}
+    cards = {"Similar poems": poem_list(near), "Tags": f'<div class="tags">{tags}</div>',
+             "Links": f'<ul class="out">{"".join(f"<li>{link(u, t)}</li>" for u, t in seen.items())}</ul>'}
     return "".join(f'<section class="card"><h2>{k}</h2>{v}</section>' for k, v in cards.items())
 
 
@@ -243,7 +243,7 @@ def page(p, poems, css, script):
 <button type="button" class="pick" data-pick title="Choose a poem (/)"><b>{p["number"]}</b> <span lang="zh-Hans">{e(p["zh"]["title"])}</span> <i>{e(p["title_en"])}</i></button>
 <a data-step="next" href="/{after["slug"]}/" rel="next" title="Next (→)"><span>Next </span>→</a>
 <button type="button" data-random title="Random (R)" aria-label="Random"><i aria-hidden="true">🎲</i><span>Random</span></button></nav>
-<div class="tools"><span class="seen" data-seen></span><button type="button" data-forget data-danger="Really reset?" hidden>Reset<span>&nbsp;viewed</span></button>
+<div class="tools"><span class="seen" data-seen></span><button type="button" data-forget data-danger="Really reset?" hidden>Reset<span>viewed</span></button>
 <button type="button" data-panes hidden>Panes</button></div>
 </header>{haiku()}<main>{panes}</main></body></html>
 '''

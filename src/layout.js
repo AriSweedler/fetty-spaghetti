@@ -40,6 +40,20 @@ export function mount(host, panes, store) {
     if (saved) try { gl.loadLayout(LayoutConfig.fromResolved(saved)); if (open().length) return; } catch (e) { console.warn("saved layout dropped", e); }
     gl.loadLayout(standard());
   };
+  // With no posts, the commentary pane keeps to one line and its column shares out the rest; with posts it opens again.
+  const SMALL = 90;
+  const find = (i, k) => (i.isComponent ? (i.componentType === k ? i : null) : i.contentItems.reduce((hit, c) => hit ?? find(c, k), null));
+  const fit = () => {
+    const item = gl.rootItem && find(gl.rootItem, "commentary"), stack = item?.parent, col = stack?.parent;
+    if (!col?.isColumn || stack.contentItems.length > 1 || col.contentItems.length < 2 || host.querySelector(".lm_maximised")) return;
+    const all = col.element.offsetHeight, now = stack.element.offsetHeight, empty = !panes.get("commentary").querySelector(".post");
+    if (!all || (empty ? now <= SMALL + 2 : now > SMALL + 12)) return;
+    const size = empty ? Math.min(50, 100 * SMALL / all) : 38, rest = 100 - stack.size;
+    for (const c of col.contentItems) c.size = c === stack ? size : c.size * (100 - size) / rest;
+    col.updateSize(false);
+    gl.emit("stateChanged");
+  };
+  gl.on("itemDropped", () => setTimeout(fit));
   let ready = false, timer;
   gl.on("stateChanged", () => {
     if (!ready) return;
@@ -47,16 +61,19 @@ export function mount(host, panes, store) {
     timer = setTimeout(() => { if (gl.rootItem && !document.querySelector(".lm_dragProxy")) store.set("panes", gl.saveLayout()); }, 200);
   });
   load(store.get("panes", null));
+  fit();
   setTimeout(() => { ready = true; }, 300);
   return {
     open,
+    fit,
     show(keys) {
       const now = open();
       for (const k of keys) if (!now.includes(k)) gl.addComponent(k, undefined, title(k));
       const drop = (i) => { if (i.isComponent) { if (!keys.includes(i.componentType)) i.close(); } else [...i.contentItems].forEach(drop); };
       if (keys.length && gl.rootItem) drop(gl.rootItem);
+      fit();
     },
-    reset() { clearTimeout(timer); try { localStorage.removeItem("panes"); } catch { /* nothing kept */ } ready = false; gl.loadLayout(standard()); setTimeout(() => { ready = true; }, 300); },
+    reset() { clearTimeout(timer); try { localStorage.removeItem("panes"); } catch { /* nothing kept */ } ready = false; gl.loadLayout(standard()); fit(); setTimeout(() => { ready = true; }, 300); },
     destroy() { document.removeEventListener("dragstart", noNative); ready = false; clearTimeout(timer); for (const el of panes.values()) el.remove(); gl.destroy(); host.classList.remove("docked"); host.replaceChildren(...flat); },
   };
 }

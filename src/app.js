@@ -42,7 +42,7 @@ async function go(to, push = true) {
   nextFace();
   slug = to;
   if (push) history.pushState(null, "", `/${to}/`);
-  if (!layout) scrollTo(0, 0);
+  if (layout) layout.fit(); else scrollTo(0, 0);
   arrived();
 }
 
