@@ -261,13 +261,11 @@ addEventListener("touchend", async () => {
 });
 addEventListener("touchcancel", () => { if (touch?.on) settle(); touch = null; });
 
-// ---- the tab icon and the same face by the name: another face every two seconds, or only on moving to another poem when motion is unwelcome
+// ---- the tab icon and the same face by the name: another on each page load (the page's own script) and each poem
 
-const icon = $("link[rel=icon]"), badge = $(".home img");
-let face = faces.indexOf(icon.href.split("/").pop());
-const nextFace = () => { face = (face + 1) % faces.length; icon.href = badge.src = `/faces/${faces[face]}`; };
-const still = matchMedia("(prefers-reduced-motion: reduce)");
-setInterval(() => { if (!still.matches) nextFace(); }, 2000);
+const icon = $("link[href^='/faces/']"), badge = $(".home img");
+let face = faces.indexOf(badge.src.split("/").pop());
+const nextFace = () => { face = (face + 1) % faces.length; icon.href = badge.src = `/faces/${faces[face]}`; store.set("face", face); };
 
 // ---- the dockable layout
 

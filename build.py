@@ -216,6 +216,11 @@ def home_link(face):
             'Fetty Spaghetti</a>')
 
 
+# Each load shows the face after the last one seen, set while the header is being read so that nothing swaps on screen.
+NEXT_FACE = ('<script>try{(function(a){var n=((+localStorage.getItem("face")||0)+1)%a.length,u="/faces/"+a[n];localStorage.setItem("face",n);'
+             'document.querySelector(".home img").src=document.querySelector("link[href^=\'/faces/\']").href=u})(' + json.dumps(FACES) + ')}catch(e){}</script>')
+
+
 def haiku(): return '<p class="haiku">' + "<br>".join(HAIKU) + "</p>"
 
 
@@ -238,6 +243,7 @@ def page(p, poems, css, script):
 <script type="module" src="{script}"></script></head>
 <body data-slug="{p["slug"]}"><header>
 {home_link(FACES[i % len(FACES)])}
+{NEXT_FACE}
 {haiku()}
 <nav aria-label="Poems"><a data-step="prev" href="/{before["slug"]}/" rel="prev" title="Previous (←)">←<span> Prev</span></a>
 <button type="button" class="pick" data-pick title="Choose a poem (/)"><b>{p["number"]}</b> <span lang="zh-Hans">{e(p["zh"]["title"])}</span> <i>{e(p["title_en"])}</i></button>
