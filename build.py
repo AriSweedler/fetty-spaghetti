@@ -48,6 +48,14 @@ def posts(folder):
     return out
 
 
+def shape(zh):
+    """Tags for a poem whose lines all have as many characters: a rectangle, and a quatrain or an octave if it is whole."""
+    rows = [n for n in (sum(map(is_hanzi, r)) for l in zh["body"] for r in re.split(r"[^\u3400-\u9fff〇]+", l)) if n]
+    if len(rows) < 2 or len(set(rows)) > 1: return []
+    whole = "节选" not in zh["title"]
+    return ["rectangle", *([{4: "quatrain", 8: "octave"}[len(rows)]] if whole and len(rows) in (4, 8) else [])]
+
+
 def slugify(s): return re.sub(r"[^a-z0-9]+", "-", plain(s).lower()).strip("-")
 
 
@@ -94,6 +102,7 @@ def load(tree, here=HERE):
         p["posts"] = posts(here / "commentary" / d.name)
         dynasty = p["poet"].get("dynasty")
         p["tags"] = list(dict.fromkeys([*tags.get(d.name, []), slugify(p["poet_name"].split("(")[0]), *([era(dynasty)] if dynasty else [])]))
+        p["shape"] = shape(p["zh"])
         p["drawings"] = {}
         for v, (_, needs) in VERSIONS.items():
             f = d / "gcode/preview" / f"{v}-preview.svg"
@@ -192,7 +201,7 @@ def poem_list(poems):
 
 
 def pane_links(p, poems):
-    tags = "".join(f'<button type="button" data-tag="{t}">#{t}</button>' for t in p["tags"])
+    tags = "".join(f'<button type="button" data-tag="{t}">#{t}</button>' for t in p["tags"] + p["shape"])
     both = f'{p["zh"]["title"].split("（")[0].split("·")[0]} {p["zh"]["author"]}'
     links = [("https://zh.wikisource.org/w/index.php?search=" + quote(both), "Find the Chinese text on Wikisource"),
              ("https://zh.wikipedia.org/w/index.php?search=" + quote(both), "Find it on Chinese Wikipedia")]
@@ -271,9 +280,16 @@ var n=a.filter(function(s){{return v.indexOf(s)<0}});if(!n.length)n=a;location.r
 '''
 
 
+def shortcut(slug):
+    """/38 and /38/ go on to /38-shanju/."""
+    return (f'<!doctype html><html lang="en"><meta charset="utf-8"><title>Fetty Spaghetti</title><link rel="canonical" href="https://{HOST}/{slug}/">'
+            f'<script>location.replace("/{slug}/"+location.search+location.hash)</script><meta http-equiv="refresh" content="0;url=/{slug}/">'
+            f'<a href="/{slug}/">{slug}</a></html>\n')
+
+
 def index(poems):
     """What the picker needs."""
-    return [{"s": p["slug"], "n": p["number"], "zh": p["zh"]["title"], "en": p["title_en"], "by": p["poet_name"], "t": p["tags"],
+    return [{"s": p["slug"], "n": p["number"], "zh": p["zh"]["title"], "en": p["title_en"], "by": p["poet_name"], "t": p["tags"] + p["shape"],
              "q": " ".join([p["number"], p["title_en"], p["poet_name"], p["zh"]["title"], p["zh"]["author"], plain((p["pinyin"] or p["zh"])["title"])])}
             for p in poems]
 
@@ -307,6 +323,9 @@ def build(tree, out):
         (d / "index.html").write_text(page(p, poems, css, script), encoding="utf-8")
         for v, path in p["drawings"].items():
             if v != "chinese": (d / f"{v}.txt").write_text(path)
+        for n in {p["number"], str(int(p["number"]))}:          # 01 and 1
+            (new / n).mkdir()
+            (new / n / "index.html").write_text(shortcut(p["slug"]), encoding="utf-8")
     shutil.copytree(HERE / "faces", new / "faces")
     front = home(poems, css)
     (new / "index.html").write_text(front, encoding="utf-8")

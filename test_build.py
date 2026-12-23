@@ -49,6 +49,18 @@ class Site(unittest.TestCase):
                          "<ruby>锄<rt>chú</rt></ruby><ruby>禾<rt>hé</rt></ruby>，<ruby>日<rt>rì</rt></ruby>。")
         self.assertEqual(build.ruby("锄禾", "chú"), "锄禾")
 
+    def test_shape_is_counted_from_the_characters(self):
+        poem = lambda *body, title="夜雨": build.shape({"title": title, "body": list(body)})
+        self.assertEqual(poem("君问归期，巴山夜雨。", "何当共剪，却话巴山。"), ["rectangle", "quatrain"])
+        self.assertEqual(poem(*["空山新雨，天气晚来。"] * 4), ["rectangle", "octave"])
+        self.assertEqual(poem("君问归期，巴山夜雨。", "何当共剪，却话巴山。", title="夜雨（节选）"), ["rectangle"])
+        self.assertEqual(poem("鹅，鹅，鹅，", "曲项向天歌。"), [])
+
+    def test_a_short_link_goes_to_the_poem(self):
+        html = build.shortcut("38-shanju")
+        self.assertIn('location.replace("/38-shanju/"', html)
+        self.assertIn("url=/38-shanju/", html)
+
     def test_drawing_keeps_stroke_order_and_dots(self):
         self.assertEqual(build.drawing(SVG), "M-424-544l3 1 2 3M20 40l1 0")
 

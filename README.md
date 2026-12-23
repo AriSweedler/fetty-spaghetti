@@ -19,11 +19,13 @@ npm test
 | poems, pinyin, English, drawings | the plotter's poem tree, `--poems DIR` |
 | facts and poets, each with its source | `facts/` |
 | which translations may be shown in full | `facts/rights.json`; the others are linked, not copied |
-| tags | `tags.json` |
+| tags | `tags.json`; `rectangle`, `quatrain` and `octave` are counted from the characters |
 | commentary | one post a file, `commentary/NN-slug/YYYY-MM-DD-name.md`: paragraphs, `*emphasis*`, `[links](https://…)` |
 
 Each poem is a complete page of about 11 KB, readable before any script runs. The panes are
 [Golden Layout](https://golden-layout.com), fetched afterwards on wide screens; phones get the panes one above another.
+
+`/38` goes to `/38-shanju/`, and `/1` or `/01` to `/01-minnong-2/`.
 
 Keys: ← → previous and next, R random, / picker. In the picker `#moon` keeps a tag and `!#moon` drops it.
 
