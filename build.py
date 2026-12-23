@@ -211,6 +211,11 @@ def pane_commentary(p):
                    f'{markdown(x["text"])}</article>' for x in p["posts"])
 
 
+def home_link(face):
+    return (f'<a class="home" href="/" title="Home: a random poem you have not seen"><img src="/faces/{face}" alt="" width="34" height="34">'
+            'Fetty Spaghetti</a>')
+
+
 def haiku(): return '<p class="haiku">' + "<br>".join(HAIKU) + "</p>"
 
 
@@ -232,13 +237,13 @@ def page(p, poems, css, script):
 <script>try{{if(innerWidth>899&&innerHeight>559&&localStorage.getItem("panes"))document.documentElement.className="wait"}}catch(e){{}}</script>
 <script type="module" src="{script}"></script></head>
 <body data-slug="{p["slug"]}"><header>
-<a class="home" href="/" title="A random poem you have not seen">Fetty Spaghetti</a>
+{home_link(FACES[i % len(FACES)])}
 {haiku()}
 <nav aria-label="Poems"><a data-step="prev" href="/{before["slug"]}/" rel="prev" title="Previous (←)">←<span> Prev</span></a>
 <button type="button" class="pick" data-pick title="Choose a poem (/)"><b>{p["number"]}</b> <span lang="zh-Hans">{e(p["zh"]["title"])}</span> <i>{e(p["title_en"])}</i></button>
 <a data-step="next" href="/{after["slug"]}/" rel="next" title="Next (→)"><span>Next </span>→</a>
 <button type="button" data-random title="Random (R)" aria-label="Random"><i aria-hidden="true">🎲</i><span>Random</span></button></nav>
-<div class="tools"><span class="seen" data-seen></span><button type="button" data-forget data-danger="Really reset?" hidden>Reset viewed</button>
+<div class="tools"><span class="seen" data-seen></span><button type="button" data-forget data-danger="Really reset?" hidden>Reset<span>&nbsp;viewed</span></button>
 <button type="button" data-panes hidden>Panes</button></div>
 </header>{haiku()}<main>{panes}</main></body></html>
 '''
@@ -253,7 +258,7 @@ def home(poems, css):
 <link rel="icon" type="image/png" href="/faces/{FACES[0]}"><script>
 (function(){{var a={slugs},v=[];try{{v=JSON.parse(localStorage.getItem("viewed"))||[]}}catch(e){{}}
 var n=a.filter(function(s){{return v.indexOf(s)<0}});if(!n.length)n=a;location.replace("/"+n[Math.floor(Math.random()*n.length)]+"/")}})()
-</script><style>{css}</style></head><body><header><a class="home" href="/">Fetty Spaghetti</a>{haiku()}</header>
+</script><style>{css}</style></head><body><header>{home_link(FACES[0])}{haiku()}</header>
 <noscript><main class="all">{poem_list(poems)}</main></noscript></body></html>
 '''
 
