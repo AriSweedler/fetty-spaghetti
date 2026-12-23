@@ -22,7 +22,9 @@ VERSIONS = {"chinese": ("汉字", ()), "chinese-pinyin": ("+ pinyin", ("pinyin",
             "chinese-pinyin-english": ("+ both", ("pinyin", "english"))}
 PANES = {"note": "The note", "poem": "Poem", "facts": "Facts", "poet": "Poet", "links": "Tags & links", "commentary": "Commentary"}
 HAIKU = ("Wise words for my friend", "Who loves to gaze at the moon", "Perfect trad husband")
-FACES = sorted(f.name for f in (HERE / "faces").glob("*.png"))      # the tab icon; src/app.js swaps between them
+# The tab icon, in turn: faces/often-*.png take two of every three turns, the numbered ones share the third.
+OFTEN, OTHERS = (sorted(f.name for f in (HERE / "faces").glob(g)) for g in ("often-*.png", "[0-9]*.png"))
+FACES = [f for i, o in enumerate(OTHERS) for f in (OFTEN[2 * i % len(OFTEN)], OFTEN[(2 * i + 1) % len(OFTEN)], o)]
 UNIT = 20                                        # drawing units per mm: 0.05 mm steps keep the paths short
 e = html.escape
 

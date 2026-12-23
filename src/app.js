@@ -264,8 +264,8 @@ addEventListener("touchcancel", () => { if (touch?.on) settle(); touch = null; }
 // ---- the tab icon and the same face by the name: another on each page load (the page's own script) and each poem
 
 const icon = $("link[href^='/faces/']"), badge = $(".home img");
-let face = faces.indexOf(badge.src.split("/").pop());
-const nextFace = () => { face = (face + 1) % faces.length; icon.href = badge.src = `/faces/${faces[face]}`; store.set("face", face); };
+let face = store.get("face", 0);          // a place in the list, since a face can be in it more than once
+const nextFace = () => { face = (face + 1) % faces.length; badge.src = `/faces/${faces[face]}`; if (icon) icon.href = badge.src; store.set("face", face); };
 
 // ---- the dockable layout
 
